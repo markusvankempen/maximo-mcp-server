@@ -394,14 +394,24 @@ Once configured with `maximo-mcp-server@latest`, the server provides **38 tools 
 | `update_record` | ✏️ Write | PATCH-update specific fields on an existing record |
 | `run_action` | ✏️ Write | Trigger workflow actions (e.g. `changeStatus` → `APPR`) |
 
-### Open Discovery & Admin Tools (3 open + 22 admin)
+### Server Info & Discovery Tools (3 open — always available)
+
+Open to every caller without credentials and never gateable or lockable. `describe_server` and `search_tools` are always advertised across every `toolProfile` and `enabledGroups` filter.
 
 | Tool | Type | Description |
 | :--- | :---: | :--- |
-| `describe_server` | 🔍 Open | Server version, active `toolProfile`, `authMode`, tool counts & Maximo connectivity |
-| `search_tools` | 🔍 Open | Find tools by topic or exact name and load schemas on demand (BM25F / safe regex) |
-| `get_schema` | 🔍 Open | Return the schema of any tool (hidden by default; listed in `all` profile) |
-| Admin tools (22) | 🛡 Admin | Settings, users, API keys, auth mode, tool gates/locks/scopes, rate limits, logs, events, export/import (require admin credential) |
+| `describe_server` | 🔍 Open | Server version, active `toolProfile`, `authMode`, tool counts & Maximo connectivity (always advertised) |
+| `search_tools` | 🔍 Open | Find tools by topic or exact name and load schemas on demand (BM25F / safe regex, always advertised) |
+| `get_schema` | 🔍 Open | Return the schema of any tool (always callable; listed in `all` profile or `server` group) |
+
+### Admin Tools (22 admin-credential tools)
+
+Hidden from `tools/list` by default until `toolProfile` is set to `all` (or `admin-settings` / `admin-security` are enabled). Every admin tool always requires an admin credential, even when `authMode` is `off`.
+
+| Group | Tools |
+| :--- | :--- |
+| `admin-settings` (10) | `get_settings`, `update_settings`, `set_tool_profile`, `set_rate_limit`, `set_audit_mode`, `set_log_level`, `get_logs`, `get_events`, `export_settings`, `import_settings` |
+| `admin-security` (12) | `list_users`, `create_user`, `update_user`, `delete_user`, `list_api_keys`, `issue_api_key`, `revoke_api_key`, `set_auth_mode`, `get_tool_controls`, `set_tool_gate`, `set_tool_lock`, `set_tool_scope` |
 
 ### Extension Settings
 
@@ -424,7 +434,7 @@ Once configured with `maximo-mcp-server@latest`, the server provides **38 tools 
 | `maximoMcp.mcpUsername` | `""` | `MCP_USERNAME` (optional stdio caller username) |
 | `maximoMcp.mcpPassword` | `""` | `MCP_PASSWORD` (optional stdio caller password) |
 | `maximoMcp.stateFile` | `""` | `MCP_STATE_FILE` (persists admin state & hashes, mode `0600`) |
-| `maximoMcp.enabledGroups` | `""` | `MCP_ENABLED_GROUPS` (comma-separated tool groups; empty = all groups the profile allows) |
+| `maximoMcp.enabledGroups` | `""` | `MCP_ENABLED_GROUPS` (comma-separated tool groups; `describe_server` and `search_tools` stay always advertised; empty = all groups the profile allows) |
 | `maximoMcp.logLevel` | `"warn"` | `MCP_LOG_LEVEL` (`debug`, `info`, `warn`, `error`) |
 | `maximoMcp.uiAuth` | `false` | `MCP_UI_AUTH=1` (every Web Desk page needs the admin sign-in) |
 | `maximoMcp.sessionIdleMs` | `1800000` | `MCP_SESSION_IDLE_MS` (idle HTTP sessions are closed after this many ms) |

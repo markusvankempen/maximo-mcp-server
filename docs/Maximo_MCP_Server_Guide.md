@@ -269,7 +269,7 @@ The `maximo-mcp-server.js` reads the following environment variables:
 | `MCP_TRANSPORT` | No | `stdio` or `http` (Streamable HTTP plus the web desk) | `stdio` |
 | `PORT` / `HOST` | No | HTTP port and bind address (`0.0.0.0` is refused) | `8080` / `127.0.0.1` |
 | `MCP_TOOL_PROFILE` | No | `core`, `developer` or `all` (which tools `tools/list` advertises) | `developer` |
-| `MCP_ENABLED_GROUPS` | No | Comma-separated tool groups to enable | every group the profile allows |
+| `MCP_ENABLED_GROUPS` | No | Comma-separated tool groups to enable (`describe_server` and `search_tools` are always advertised) | every group the profile allows |
 | `MCP_AUTH_MODE` | No | `off`, `write` or `all` (which Maximo tools need credentials) | `off` |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | No | Built-in administrator for the desk and the admin tools. No default password exists | `admin` / (none) |
 | `MCP_API_KEY`, `MCP_USERNAME` / `MCP_PASSWORD` | No | Identity of a stdio client when auth mode is `write` or `all` | (none) |
@@ -364,7 +364,16 @@ The Maximo MCP Server exposes **9 core tools** to the AI agent — 6 read tools 
 | `get_current_user` | Show which Maximo user the API key acts as, with its default organization, default site and insert site. | "Which site will new records be created in?" |
 | `count_records` | Count the records matching an OSLC where clause without fetching them. | "How many work orders are waiting for approval?" |
 | `count_by_field` | One count per value of a field (for example per status), optionally narrowed by a where clause. | "Break down work orders by status." |
+
+### Server Info & Tool Discovery (Always Available)
+
+These read-only tools are **open to every caller without credentials** and **cannot be disabled or locked**. `describe_server` and `search_tools` are always advertised in `tools/list` (across every `MCP_TOOL_PROFILE` and `MCP_ENABLED_GROUPS` filter).
+
+| Tool Name | Description | Example Use Case |
+| :--- | :--- | :--- |
+| `describe_server` | Report MCP server version, active profile, auth mode, tool counts, and Maximo connection status. | "Check the Maximo MCP server version and connectivity." |
 | `search_tools` | Find tools by topic or exact name; returns the schemas of the best matches only. | "Which tool changes a work order status?" |
+| `get_schema` | Return the full schema of any registered tool (always callable; listed in the `all` profile or `server` group). | "Show the input schema for `run_action`." |
 
 ### Write Tools (CRUD Operations)
 

@@ -343,6 +343,16 @@ They live in the `lookup` and `analytics` groups, need only the `read` scope and
 
 Every tool result keeps its original text and now also carries `structuredContent` with a `next` hint. Failures set `isError`, a `failure_code` (`auth_required`, `permission_denied`, `policy_blocked`, `resource_not_found`, `conflict`, `invalid_input`, `dependency_missing`, `retryable_transient_error`) and `_meta["io.modelcontextprotocol/toolFailure"]`. Invalid arguments are rejected before any request reaches Maximo, with example arguments and a did-you-mean hint.
 
+### Server Info & Tool Discovery (Always Available)
+
+These three read-only tools live in the `server` group, are **open to every caller without credentials** (even when `MCP_AUTH_MODE=all`), and **cannot be disabled, locked, or re-scoped**. `describe_server` and `search_tools` are always advertised in `tools/list` across every profile (`core`, `developer`, `all`), `MCP_ENABLED_GROUPS` filter, and `io.modelcontextprotocol/groups` session.
+
+| Tool | Description |
+| :--- | :--- |
+| `describe_server` | Version, active profile, auth mode, tool counts, and Maximo connection status (always advertised) |
+| `search_tools` | Find tools by topic or exact name and load schemas on demand; discovery only (always advertised — see below) |
+| `get_schema` | Full definition of any tool, including hidden ones; without arguments lists tools by group (always callable; listed in `all` profile or when `server` group is enabled) |
+
 ### Tool search (`search_tools`)
 
 `search_tools` lets a client find tools on demand instead of loading every schema up front. It is **discovery only**: it never runs a tool, so the client still calls what it finds with a normal `tools/call` and the host keeps its per-tool schemas, annotations and approvals. It is open to every caller and cannot be disabled. Discovery is not access control: each result reports `group`, `required_scope` and `available` (false when an admin disabled the tool), and authorization is enforced when the tool runs.
@@ -360,13 +370,10 @@ Ranking is BM25F over six fields (name, purpose, server-side keywords, group, ar
 
 ## 🛡 Admin Tools
 
-Everything an administrator can change is also an MCP tool, so an AI can operate the server without a UI. All admin tools need an **admin credential**, even when the auth mode is `off`. Only `describe_server`, `search_tools` and `get_schema` are open.
+Everything an administrator can change is also an MCP tool (**22 tools** across `admin-settings` and `admin-security`), so an AI can operate the server without a UI. Every admin tool requires an **admin credential**, even when `MCP_AUTH_MODE=off`, and is hidden from `tools/list` until an admin switches to the `all` profile or enables the admin groups.
 
 | Tool | Description |
 | :--- | :--- |
-| `describe_server` | Version, profile, auth mode, tool counts, Maximo connection status (open) |
-| `search_tools` | Find tools by topic or exact name and load schemas on demand; discovery only (open, see [Tool search](#tool-search-search_tools)) |
-| `get_schema` | Definition of any tool, including hidden ones; without arguments lists tools by group (open) |
 | `get_settings` / `update_settings` | Read, or change several settings at once (all validated before any is applied) |
 | `list_users` / `create_user` / `update_user` / `delete_user` | Manage users (scrypt password hashes, minimum 8 characters) |
 | `list_api_keys` / `issue_api_key` / `revoke_api_key` | Manage API keys (`mcpk_…`; secret shown once, only the sha256 hash is stored, default expiry 90 days) |
@@ -405,7 +412,7 @@ Everything an administrator can change is also an MCP tool, so an AI can operate
 | :--- | :--- | :--- |
 | `MCP_AUTH_MODE` | `off` | `off`, `write` or `all` |
 | `MCP_TOOL_PROFILE` | `developer` | `core`, `developer` or `all` |
-| `MCP_ENABLED_GROUPS` | — | Comma list (`discovery,query,ui,lookup,analytics,write,server,admin-settings,admin-security`) that overrides the profile |
+| `MCP_ENABLED_GROUPS` | — | Comma list (`discovery,query,ui,lookup,analytics,write,server,admin-settings,admin-security`) that overrides the profile (`describe_server` and `search_tools` remain always advertised) |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin` / unset | Built-in admin |
 | `MCP_API_KEY` / `MCP_USERNAME` / `MCP_PASSWORD` | unset | Identity of the calling MCP client |
 | `MCP_STATE_FILE` | unset | Persist admin state (hashes only) |
@@ -515,7 +522,7 @@ A browser (`Accept: text/html`) gets HTML; `curl` and MCP clients keep getting t
 
 ### Container (Kubernetes, OpenShift, Podman)
 
-`Containerfile` (included in the server package) builds a small non-root image on Red Hat's `ubi9/nodejs-22-minimal` (pulling it needs `podman login registry.redhat.io`). It runs `MCP_TRANSPORT=http` on port 8080 as user 1001, works with the OpenShift `restricted` security context and has a `HEALTHCHECK` on `/health?format=json`.
+[`Containerfile`](Containerfile) builds a small non-root image on Red Hat's `ubi9/nodejs-22-minimal` (pulling it needs `podman login registry.redhat.io`). It runs `MCP_TRANSPORT=http` on port 8080 as user 1001, works with the OpenShift `restricted` security context and has a `HEALTHCHECK` on `/health?format=json`.
 
 ```bash
 podman build -t maximo-mcp-server -f Containerfile .
