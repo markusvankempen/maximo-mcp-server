@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/visual-studio-marketplace/v/markusvankempen.maximo-mcp?style=flat-square&color=0f62fe&label=VS%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=markusvankempen.maximo-mcp)
 [![Installs](https://img.shields.io/visual-studio-marketplace/i/markusvankempen.maximo-mcp?style=flat-square&color=42be65)](https://marketplace.visualstudio.com/items?itemName=markusvankempen.maximo-mcp)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](https://github.com/markusvankempen/maximo-mcp-server/blob/main/LICENSE)
-[![Node](https://img.shields.io/badge/requires-Node.js%2018%2B-brightgreen?style=flat-square&logo=node.js)](https://nodejs.org)
+[![Node](https://img.shields.io/badge/requires-Node.js%2022%2B-brightgreen?style=flat-square&logo=node.js)](https://nodejs.org)
 [![IBM Maximo](https://img.shields.io/badge/IBM%20Maximo-7.6.1%2B%20%7C%20MAS-0f62fe?style=flat-square)](https://www.ibm.com/products/maximo)
 [![MCP](https://img.shields.io/badge/Model%20Context%20Protocol-MCP-purple?style=flat-square)](https://modelcontextprotocol.io)
 

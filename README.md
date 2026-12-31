@@ -510,7 +510,7 @@ A browser (`Accept: text/html`) gets HTML; `curl` and MCP clients keep getting t
 | `MCP_UI_AUTH=1` | Puts every desk page behind the sign-in. `/health?format=json`, the assets and `/mcp` stay open |
 | API key secrets | Shown once after issuing, never stored in plain text |
 
-> Not included: MQTT. Webhooks and resumable tasks are available (see the `events` and `tasks` extensions above). The VS Code extension opens the desk, the Browser client and the Dashboard from its sidebar (see [`vscode-extension/`](vscode-extension/README.md)).
+> Not included: MQTT. Webhooks and resumable tasks are available (see the `events` and `tasks` extensions above). The VS Code extension opens the desk, the Browser client and the Dashboard from its sidebar (see [`vscode-extension/`](extensions/maximo-mcp/README.md)).
 
 **Interactive clients.** The two client pages are plain pages served by the server itself: no build step, no external scripts, and no inline script (the Content-Security-Policy stays strict). Their scripts come from `/assets/clients/mcp-client.js`, `browser.js` and `dashboard.js`, an allowlist of exactly those three files. `mcp-client.js` is a small Streamable HTTP client (handshake, session header, JSON and event-stream replies, notifications). Code in `lib/clients/` and `lib/desk-clients.js`. The pages read their scripts at server start, so restart the server after editing them.
 
